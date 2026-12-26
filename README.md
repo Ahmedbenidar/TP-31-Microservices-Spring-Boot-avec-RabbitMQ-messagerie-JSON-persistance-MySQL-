@@ -1,13 +1,7 @@
 # TP 31 — Microservices Spring Boot avec RabbitMQ (messagerie JSON + persistance MySQL)
 
-Deux mini-projets Spring Boot exploitant **RabbitMQ (AMQP)** : le premier valide le flux
-`Producer REST → RabbitMQ → @RabbitListener` avec des messages **JSON** ; le second étend le flux en
-**persistant les objets `User` dans MySQL** côté Consumer (Spring Data JPA).
 
 ## Mini-projet 1 — messagerie JSON (exchange topic)
-
-`2ite_micro_message_exchange` (topic, routing key `message_routingKey`) → `2ite_micro_message_queue`,
-consommée par `MessageListener` (`CustomMessage` sérialisé par `Jackson2JsonMessageConverter`).
 
 ![Mini-projet 1](screenshots/01-mini-projet1-json.png)
 
@@ -86,22 +80,4 @@ java -jar messaging-consumer/target/messaging-consumer.jar  # 8080
 Les captures ont été prises avec ces applications lancées contre `tp31-rabbit` (AMQP **5673**, management **15673**)
 et `tp31-mysql` (MySQL **3312**, base `testdb`) — voir `run-local.md` pour les overrides en ligne de commande.
 
-## Tests
 
-```bash
-# Mini-projet 1
-curl -X POST http://localhost:8123/publish -H "Content-Type: application/json" \
-     -d '{"message":"je suis oussama de 2ite"}'                     # => Message Published
-curl http://localhost:8223/received                                 # => [CustomMessage(...)]
-
-# Mini-projet 2
-curl -X POST http://localhost:8081/api/produce -H "Content-Type: application/json" \
-     -d '{"userId":"1","userName":"oussama"}'                       # => user sent: User(...)
-curl http://localhost:8080/users                                    # => lignes persistées en MySQL
-```
-
-Vérification dans l'interface RabbitMQ (<http://localhost:15672>, `guest`/`guest`) : exchange
-`2ite_micro_message_exchange` + binding `message_routingKey`, exchange `user.exchange` + binding
-`user.routingkey`.
-
-Stack : Spring Boot 3.3.5 · Java 21 · Spring AMQP · RabbitMQ 3 (management) · MySQL 8.0 · Spring Data JPA.
